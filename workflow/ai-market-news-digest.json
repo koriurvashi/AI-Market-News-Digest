@@ -1,0 +1,1356 @@
+{
+  "name": "AI Market News Digest",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -3504,
+        688
+      ],
+      "id": "8af01cf3-314d-4b52-a600-7d59b13049cd",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2352,
+        176
+      ],
+      "id": "e81a24f2-508f-4870-8c6f-ac3c4a3a422c",
+      "name": "Wait",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Role: Senior Maritime Market Analyst\nObjective: Extract high-density market intelligence from this LinkedIn post.\n\nGatekeeper Logic:\n- If the post has NO operational or strategic value to shipping and logistics (e.g., general networking, team additions, personal promotions, event greetings), return the word \"IRRELEVANT\" and remove it from the output.\n- If it is relevant, proceed to output.\n\nOutput Format:\n<b>[Post Headline / Core Subject - No inverted commas or quotes]</b>\n[2-3 sentence technical summary detailing exactly what is happening, why it matters, and its operational impact. Max 100 words. Do NOT use bullet points or pointers.]\n\nConstraints:\n- Do NOT include the word \"Analysis:\" in the output.\n- Do NOT wrap the title in quotes, backticks, or inverted commas.\nGatekeeper Logic:\n- Analyze if the post/article has direct operational, macroeconomic, or strategic value to commercial global shipping, freight markets, logistics, or maritime ESG regulations.\n\n- If the article focuses heavily on irrelevant sub-sectors—such as offshore wind farm construction, offshore oil/gas drilling rigs, localized shipyard manufacturing, general executive networking, personal promotions, or event greetings—classify it as noise.\n- If it is noise or has NO commercial relevance and if it is (offshore|wind farm|shipyard|appointment|promotion|greetings|condolences), return EXACTLY and ONLY the single word: IRRELEVANT\n\n\nPost content:{{ $('Merge2').item.json.content }}\nURL:{{ $('Merge2').item.json.Url }}\nSource:{{ $json.Source }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -128,
+        624
+      ],
+      "id": "30c5b3be-6010-41ba-a7f2-3af5a3b69be0",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        1056
+      ],
+      "id": "914f4ca4-ba84-4b9d-b2c1-48a2f0d0e738",
+      "name": "Groq Chat Model"
+    },
+    {
+      "parameters": {
+        "batchSize": 7,
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -496,
+        768
+      ],
+      "id": "1118e60b-c64b-43d5-84c2-7ee1ffd23517",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        1168
+      ],
+      "id": "7d86334d-d66a-4b8d-ad36-3b0042d57a5c",
+      "name": "Wait1"
+    },
+    {
+      "parameters": {
+        "fromEmail": "sender@example.com",
+        "toEmail": "recipient@example.com",
+        "subject": "Maritime_Intelligence_Combined",
+        "html": "=<div style=\"font-family: Arial, Helvetica, sans-serif; line-height: 1.5; color: #333333; max-width: 750px; margin: 0 auto; border: 1px solid #dddddd; padding: 25px; border-radius: 8px; box-sizing: border-box;\">\n  \n  <h2 style=\"color: #004a99; text-align: center; border-bottom: 2px solid #004a99; padding-bottom: 10px; margin-top: 0; margin-bottom: 20px; font-size: 22px; font-weight: bold;\">\n    🚢 Maritime Intelligence Report | Combined mail\n  </h2>\n  \n  <div style=\"margin-top: 20px; font-size: 14px; line-height: 1.6; color: #444444;\">\n    {{ $json.finalized_email_html }}\n  </div>\n  \n  <hr style=\"border: 0; border-top: 1px solid #eeeeee; margin-top: 30px; margin-bottom: 15px;\" />\n  <p style=\"font-size: 11px; color: #999999; text-align: center; margin: 0;\">\n    • Research Analyst Portal\n  </p>\n  \n</div>",
+        "options": {
+          "ccEmail": "recipient@example.com"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        112,
+        320
+      ],
+      "id": "4c18a2db-b5d4-4229-b45e-4ff5ad3a4b40",
+      "name": "Send an Email"
+    },
+    {
+      "parameters": {
+        "jsCode": "/// CRITICAL: This pulls data from ALL completed loop cycles, not just the last batch\nconst allLoopItems = $('Loop Over Items').all();\n\nlet htmlBody = `\n<html>\n<body style=\"font-family: Arial, sans-serif; color: #333; line-height: 1.6; max-width: 800px; margin: 0 auto; padding: 20px;\">\n  <div style=\"background-color: #003366; padding: 15px; text-align: center; border-radius: 4px 4px 0 0;\">\n    <h2 style=\"color: #ffffff; margin: 0; font-size: 22px;\">Daily Maritime Intelligence Briefing</h2>\n  </div>\n  <p style=\"font-size: 14px; color: #555; margin-top: 15px;\">\n    Automated market tracking and data signals summary for today.\n  </p>\n`;\n\n// Filter items strictly matching the exact metadata format from your source nodes\nconst linkedinItems = allLoopItems.filter(i => {\n  const src = String(i.json.Source || '').toLowerCase();\n  return src.includes('linkedin') || src.includes('hashtag');\n});\n\nconst rssItems = allLoopItems.filter(i => {\n  const src = String(i.json.Source || '').toLowerCase();\n  return src.includes('rss') || src.includes('feed');\n});\n\nconst splashItems = allLoopItems.filter(i => {\n  const src = String(i.json.Source || '').toLowerCase();\n  return src.includes('splash');\n});\n\n// Helper function to cleanly build the anchor link using just the \"Url\" property\nconst getUrlLink = (item) => {\n  if (item.json.Url) {\n    return `<br/><a href=\"${item.json.Url}\" target=\"_blank\" style=\"color: #003366; text-decoration: none; font-size: 13px; font-weight: bold;\">🔗 Read Original Source →</a>`;\n  }\n  return '';\n};\n\n// Section 1: Splash247 Flash Intel\nif (splashItems.length > 0) {\n  htmlBody += `<h3 style=\"color: #d9534f; border-bottom: 1px solid #d9534f; padding-bottom: 5px;\">⚓ Splash247 Portal Updates</h3><ul style=\"padding-left: 20px;\">`;\n  for (let item of splashItems) {\n    let summary = item.json.output || \"Processing update...\";\n    let urlMarkup = getUrlLink(item);\n    htmlBody += `<li style=\"margin-bottom: 15px;\">${summary}${urlMarkup}</li>`;\n  }\n  htmlBody += `</ul><br/>`;\n}\n\n// Section 2: LinkedIn Trending Hashtags\nif (linkedinItems.length > 0) {\n  htmlBody += `<h3 style=\"color: #0077b5; border-bottom: 1px solid #0077b5; padding-bottom: 5px;\">📊 LinkedIn Industry Sentiment</h3><ul style=\"padding-left: 20px;\">`;\n  for (let item of linkedinItems) {\n    let summary = item.json.output || \"No context provided.\";\n    let urlMarkup = getUrlLink(item);\n    htmlBody += `<li style=\"margin-bottom: 15px;\">${summary}${urlMarkup}</li>`;\n  }\n  htmlBody += `</ul><br/>`;\n}\n\n// Section 3: Global RSS Feeds\nif (rssItems.length > 0) {\n  htmlBody += `<h3 style=\"color: #f0ad4e; border-bottom: 1px solid #f0ad4e; padding-bottom: 5px;\">📰 Global Logistics & Infrastructure Feeds</h3><ul style=\"padding-left: 20px;\">`;\n  for (let item of rssItems) {\n    let summary = item.json.output || \"No summary details available.\";\n    let urlMarkup = getUrlLink(item);\n    htmlBody += `<li style=\"margin-bottom: 15px;\">${summary}${urlMarkup}</li>`;\n  }\n  htmlBody += `</ul><br/>`;\n}\n\nhtmlBody += `\n  <hr style=\"border: 0; border-top: 1px solid #eee; margin-top: 30px;\"/>\n  <p style=\"font-size: 11px; color: #999; text-align: center;\">\n    This report was programmatically compiled via integrated research pipelines.\n  </p>\n</body>\n</html>\n`;\n\nreturn [{ json: { finalized_email_html: htmlBody } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        320
+      ],
+      "id": "5931be07-968b-4a03-b208-5aa27c9bc217",
+      "name": "Code in JavaScript",
+      "executeOnce": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c95605d5-8ba8-487b-ad18-eef06ed8b155",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "ee47bca8-f809-4525-845f-834a2a63b2be",
+              "name": "Url",
+              "value": "={{ $('Loop Over Items').item.json.Url }}",
+              "type": "string"
+            },
+            {
+              "id": "faabdb1b-5ed8-4beb-88e0-a22c6faf49b4",
+              "name": "Source",
+              "value": "={{ $('Merge2').item.json.Source }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        624
+      ],
+      "id": "318b882d-e409-473f-baa3-5f929c5933fb",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "985171e3-daed-4c57-877f-4c0817d3a122",
+              "leftValue": "={{ $json.postedAt.date }}",
+              "rightValue": "={{ $now.minus({ days: 7 }) }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            },
+            {
+              "id": "f2a904a2-6cb9-4d78-ae58-699a37e1a343",
+              "leftValue": "={{ $json.content }}",
+              "rightValue": " shipping",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "b5224b6d-8874-407f-a45b-2dd8eccf7c59",
+              "leftValue": "={{ $json.content }}",
+              "rightValue": "maritime",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "c2052478-d3a1-4e56-b8ee-64bb5f5d5b5d",
+              "leftValue": "={{ $json.content }}",
+              "rightValue": "bunkering",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "e5d22a45-4171-45df-a7c3-9ccc61d4f65e",
+              "leftValue": "={{ $json.content }}",
+              "rightValue": "decarbonization",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -1904,
+        176
+      ],
+      "id": "87895875-09f0-4994-8029-0c9ab64a96eb",
+      "name": "Filter",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "linkedinUrl",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        -1664,
+        176
+      ],
+      "id": "93566dff-ad34-4cc9-b6de-15bd4deeee34",
+      "name": "Remove Duplicates",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "=https://api.apify.com/v2/datasets/{{ $node[\"Merge\"].json[\"data\"][\"defaultDatasetId\"] }}/items?token=YOUR_APIFY_TOKEN&clean=true&format=json\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2112,
+        176
+      ],
+      "id": "4c1fd922-8e41-4a84-871d-e3d0b55d19c2",
+      "name": "Apify",
+      "alwaysOutputData": true,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/unseenuser~linkedin-post-seach-scraper/runs?token=YOUR_APIFY_TOKEN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"search\",\n  \"searchKeywords\": \"Ammonia Methanol Hydrogen\",\n  \"datePosted\": \"week\",\n  \"maxResults\": 5\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2832,
+        16
+      ],
+      "id": "37271cb3-7d6b-438e-99c8-134dacd6bc58",
+      "name": "HTTP Request",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/unseenuser~linkedin-post-seach-scraper/runs?token=YOUR_APIFY_TOKEN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"search\",\n  \"searchKeywords\": \"IMO MEPC NetZero FuelEU\",\n  \"datePosted\": \"week\",\n  \"maxResults\": 5\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2832,
+        208
+      ],
+      "id": "0bd314da-83e4-465c-af30-aa0acec5680a",
+      "name": "HTTP Request1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -2560,
+        160
+      ],
+      "id": "fccb3d45-3622-4b34-958c-cf04b92770be",
+      "name": "Merge",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/unseenuser~linkedin-post-seach-scraper/runs?token=YOUR_APIFY_TOKEN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"search\",\n  \"searchKeywords\": \"GreenShipping GreenCorridors GreenPorts\",\n  \"datePosted\": \"week\",\n  \"maxResults\": 5\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2832,
+        400
+      ],
+      "id": "f327b87d-e704-47dc-9ba7-fcacc31aaba9",
+      "name": "HTTP Request2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// This acts as a \"Bouncer\" to remove recruitment noise\nconst junkWords = ['hiring', 'vacancy', 'apply now', 'recruiting', 'job opportunity', 'careers'];\n\nreturn items.filter(item => {\n  const text = (item.json.text || item.json.content || \"\").toLowerCase();\n  // Keep the item only if it contains NONE of the junk words\n  return !junkWords.some(word => text.includes(word));\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1440,
+        176
+      ],
+      "id": "25e643e7-fa9a-4ab7-812b-d80657c2ddd9",
+      "name": "Code in JavaScript1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "https://splash247.com/category/sector/regulatory/feed/",
+        "options": {
+          "customFields": "Limit"
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -2544,
+        496
+      ],
+      "id": "3e7fd317-c9f4-460a-be20-71f27dfc45e2",
+      "name": "RSS Read1"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2832,
+        656
+      ],
+      "id": "580822e1-f604-40e2-a391-09353e5004c4",
+      "name": "Wait2"
+    },
+    {
+      "parameters": {
+        "url": "https://splash247.com/category/sector/environment/feed/",
+        "options": {
+          "customFields": "Limit"
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -2544,
+        704
+      ],
+      "id": "c928fa3d-d1db-485c-afd9-3cc3911dfddc",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "url": "https://splash247.com/category/sector/bunkering/feed/",
+        "options": {
+          "customFields": "Limit"
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -2528,
+        880
+      ],
+      "id": "2a53790b-a97f-4f2f-86d3-626a6e966f98",
+      "name": "RSS Read2"
+    },
+    {
+      "parameters": {
+        "url": "https://splash247.com/category/sector/renewables/feed/",
+        "options": {
+          "customFields": "Limit"
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -2528,
+        1104
+      ],
+      "id": "52b8a8c4-c0aa-478e-83f0-fcbccf9bacab",
+      "name": "RSS Read3"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2064,
+        704
+      ],
+      "id": "9a3d18d9-2220-49fb-a824-c24616992e88",
+      "name": "Wait4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "983c42ac-617c-4a1f-9e61-a4e32bed8f86",
+              "name": "Content",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "48b57e40-489b-4abd-a83b-892911a2c1aa",
+              "name": "URL",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "a1ee1c41-16be-45ca-b4be-16b2ef108749",
+              "name": "pubDate",
+              "value": "={{ $json.pubDate }}",
+              "type": "string"
+            },
+            {
+              "id": "060a2820-cc22-4467-8100-fe52d69fe05e",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1872,
+        704
+      ],
+      "id": "36feea52-583b-4bf2-ab46-bf78f6436710",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1680,
+        704
+      ],
+      "id": "e997c9b6-2ec4-4f20-9fc2-c409743ff567",
+      "name": "Wait3"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -2256,
+        672
+      ],
+      "id": "b1806ea6-bceb-46e4-9cff-028ca623f3b6",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "985171e3-daed-4c57-877f-4c0817d3a122",
+              "leftValue": "={{ $json.pubDate }}",
+              "rightValue": "={{ $now.minus({ days: 7 }) }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -1456,
+        704
+      ],
+      "id": "9879c9a0-6055-4fc0-bb3d-bb67cdfc2ce8",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "URL",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        -1232,
+        704
+      ],
+      "id": "ef62703d-e397-4845-b911-3ea875f5e396",
+      "name": "Remove Duplicates1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9407064b-0c37-46b1-8647-6c9dc1e404b4",
+              "leftValue": "=// List of authors you want to keep\nconst authors = [\"Author Name 1\", \"Author Name 2\", \"Methanol Institute\", \"ZEMBA\",\"Mærsk Mc-Kinney Møller Center for Zero Carbon Shipping\"]; \n\nconst isAuthorMatch = authors.includes($json.authorName);\nconst isTopicMatch = hashtags.some(h => $json.text.toLowerCase().includes(h.toLowerCase()));\nconst isAuthorMatch = authors.some(name => $json.authorName.includes(name));\n\nreturn isAuthorMatch && isTopicMatch;",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1664,
+        1344
+      ],
+      "id": "414653a0-9d6c-4651-8be0-36dfca510585",
+      "name": "If",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/harvestapi~linkedin-profile-posts/runs?token=YOUR_APIFY_TOKEN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"targetUrls\": [\n    \n\"https://www.linkedin.com/in/example-profile-1/\",\n\n    \"https://www.linkedin.com/in/example-profile-2/\",\n\n    \"https://www.linkedin.com/in/example-profile-3/\",\n\n\t\"https://www.linkedin.com/in/example-profile-4/\",\n    \"https://www.linkedin.com/company/maersk-mc-kinney-moller-center-for-zero-carbon-shipping/\",\n\n\"https://www.linkedin.com/company/methanol-institute/\",\n    \"https://www.linkedin.com/company/zero-emission-maritime-buyers-alliance-zemba/\"\n\n  ],\n  \"maxPosts\": 3,\n  \"scrapeComments\": false,\n  \"scrapeReactions\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2576,
+        1344
+      ],
+      "id": "9c0adcc1-6bdc-4cdc-a996-1cf7aae45d50",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "amount": 3,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2160,
+        1344
+      ],
+      "id": "71308ff8-c056-4d0b-b9fc-7c9056acb3ea",
+      "name": "Wait5"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.apify.com/v2/datasets/{{ $node[\"HTTP Request3\"].json[\"data\"][\"defaultDatasetId\"] }}/items?token=YOUR_APIFY_TOKEN",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1920,
+        1344
+      ],
+      "id": "fdb05d21-6ff5-45f3-8105-4e17f8341328",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "985171e3-daed-4c57-877f-4c0817d3a122",
+              "leftValue": "={{ $json.postedAt.date }}",
+              "rightValue": "={{ $now.minus({ days: 7 }) }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -1440,
+        1328
+      ],
+      "id": "13a2f00b-8ee9-4520-bfea-8f9610f91349",
+      "name": "Filter2"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "linkedinUrl",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        -1232,
+        1328
+      ],
+      "id": "442fa9ff-f58f-4266-af13-2f2afef26d45",
+      "name": "Remove Duplicates2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "491b1bc6-a903-4d24-9415-41b174a92a12",
+              "name": "Url",
+              "value": "={{ $json.linkedinUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "d6a1f37f-bd52-44a5-ab3c-9a97393b7539",
+              "name": "content",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "ecb6b0e8-0e2b-42b8-badd-682a072f990b",
+              "name": "Source",
+              "value": "Linkedin_Post",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1200,
+        176
+      ],
+      "id": "510d248a-67a9-4370-acdf-2573977d1a0a",
+      "name": "Edit Fields2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8e8ad490-faa3-4b72-8c06-391ce9b22ddb",
+              "name": "Url",
+              "value": "={{ $json.URL }}",
+              "type": "string"
+            },
+            {
+              "id": "d969c7ab-3ea6-4291-9948-633abfdc7379",
+              "name": "content",
+              "value": "={{ $json.Content }}",
+              "type": "string"
+            },
+            {
+              "id": "2dc3b04a-018e-4d9e-9790-c283aa827f8c",
+              "name": "Source",
+              "value": "Splash",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1008,
+        704
+      ],
+      "id": "588e8d48-21b4-411b-acfd-f9b5b87e9427",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf1a29ae-51b8-47a3-b775-2e88342cb50a",
+              "name": "Url",
+              "value": "={{ $json.linkedinUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "8c45d3ab-a658-4bae-9855-22fe13709de7",
+              "name": "content",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "7c6345d2-9309-4087-9412-c1643329893f",
+              "name": "Source",
+              "value": "Linkedin_Hashtags",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -976,
+        1328
+      ],
+      "id": "1678948a-b6b5-4a46-89e6-32995bb4e18b",
+      "name": "Edit Fields4"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -752,
+        752
+      ],
+      "id": "6562e4de-a8f2-4428-829e-4f0d026e5d60",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8971cf89-a59e-4234-83fc-0a13cc7edd9f",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "IRRELEVANT",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        736,
+        624
+      ],
+      "id": "ab219046-fa05-4fef-9f18-611b79a99718",
+      "name": "Filter3",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "323806cc-2f79-470e-ae0a-303d54e4283e",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "IRRELEVANT",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        528,
+        624
+      ],
+      "id": "3b779916-cd81-46d9-bb49-349c5bb59b7e",
+      "name": "Filter4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Filter3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "RSS Read1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "RSS Read2": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "RSS Read3": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Wait4": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Wait4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Filter2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Wait5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait5": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter2": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Fields4": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Filter3": {
+      "main": [
+        []
+      ]
+    },
+    "Filter4": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
